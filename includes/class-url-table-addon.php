@@ -1,8 +1,12 @@
 <?php
 
-namespace Ultimate410Addon;
+namespace Wolinka\AddonForUltimate410;
 
-// WP_List_Table class'ını yükle
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+// Load the WP_List_Table class.
 if (!class_exists('WP_List_Table')) {
     require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 }
@@ -16,6 +20,9 @@ class UrlTableAddon extends UrlTable
      */
     private $custom_table;
 
+    private const MAX_TAG_CANDIDATES = 2000;
+    private $tag_filter_too_broad = false;
+
     /**
      * Constructor
      */
@@ -26,18 +33,18 @@ class UrlTableAddon extends UrlTable
     }
 
     /**
-     * Sütunları tanımla (Post ID sütunu ekle)
+     * Define the columns (adds the Post ID and Tags columns).
      */
     public function get_columns()
     {
         $columns = parent::get_columns();
 
-        // Post ID ve Tags sütunlarını Actions'tan önce ekle
+        // Insert the Post ID and Tags columns before Actions.
         $new_columns = [];
         foreach ($columns as $key => $value) {
             if ($key === 'actions') {
-                $new_columns['post_id'] = __('Post ID', 'ultimate-410-addon');
-                $new_columns['tags'] = __('Tags', 'ultimate-410-addon');
+                $new_columns['post_id'] = esc_html__('Post ID', 'addon-for-ultimate-410');
+                $new_columns['tags'] = esc_html__('Tags', 'addon-for-ultimate-410');
             }
             $new_columns[$key] = $value;
         }
@@ -62,25 +69,38 @@ class UrlTableAddon extends UrlTable
     }
 
     /**
-     * Display metodunu override et - search box ve tag filter ekle
+     * Override display() to add the search box and the tag filter.
      */
     public function display()
     {
+        $page = sanitize_key($this->request_text('page'));
+        $tab = $this->request_text('tab');
         ?>
-        <form method="get" style="display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-bottom: 10px;">
-            <input type="hidden" name="page" value="<?php echo esc_attr($_REQUEST['page']); ?>" />
-            <?php if (isset($_REQUEST['tab'])) : ?>
-                <input type="hidden" name="tab" value="<?php echo esc_attr($_REQUEST['tab']); ?>" />
+        <form method="get" class="addon-for-ultimate-410-filters">
+            <input type="hidden" name="page" value="<?php echo esc_attr($page); ?>" />
+            <?php if ($tab !== '') : ?>
+                <input type="hidden" name="tab" value="<?php echo esc_attr($tab); ?>" />
             <?php endif; ?>
 
             <?php $this->tag_filter(); ?>
 
-            <?php $this->search_box(__('Search', 'ultimate-410-addon'), 'ultimate-410'); ?>
+            <?php $this->search_box(__('Search', 'addon-for-ultimate-410'), 'addon-for-ultimate-410'); ?>
         </form>
         <?php
+        if ($this->tag_filter_too_broad) {
+            echo '<div class="notice notice-warning inline"><p>';
+            printf(
+                /* translators: %d: Maximum number of rules checked for a single tag filter. */
+                esc_html__('More than %d rules need checking for this tag. Narrow the results using the URL search.', 'addon-for-ultimate-410'),
+                absint(self::MAX_TAG_CANDIDATES)
+            );
+            echo '</p></div>';
+            return;
+        }
+
         parent::display();
 
-        // Tag ekleme formu
+        // Bulk tag form.
         $this->bulk_tag_form();
     }
 
@@ -90,29 +110,30 @@ class UrlTableAddon extends UrlTable
     private function tag_filter()
     {
         $tags = get_tags(array('hide_empty' => false));
-        $selected_tag = isset($_REQUEST['filter_tag']) ? sanitize_text_field($_REQUEST['filter_tag']) : '';
+        $selected_tag = $this->selected_tag();
 
         if (empty($tags)) {
             return;
         }
 
         ?>
-        <div style="display: flex; align-items: center; gap: 5px;">
-            <select name="filter_tag" id="filter_tag" style="height: 32px;">
-                <option value=""><?php _e('All Tags', 'ultimate-410-addon'); ?></option>
+        <div class="addon-for-ultimate-410-tag-filter">
+            <label class="screen-reader-text" for="addon-for-ultimate-410-filter-tag"><?php esc_html_e('Filter by tag', 'addon-for-ultimate-410'); ?></label>
+            <select name="filter_tag" id="addon-for-ultimate-410-filter-tag">
+                <option value=""><?php esc_html_e('All Tags', 'addon-for-ultimate-410'); ?></option>
                 <?php foreach ($tags as $tag) : ?>
                     <option value="<?php echo esc_attr($tag->slug); ?>" <?php selected($selected_tag, $tag->slug); ?>>
-                        <?php echo esc_html($tag->name); ?> (<?php echo $tag->count; ?>)
+                        <?php echo esc_html($tag->name); ?> (<?php echo absint($tag->count); ?>)
                     </option>
                 <?php endforeach; ?>
             </select>
-            <button type="submit" class="button" style="height: 32px;"><?php _e('Filter', 'ultimate-410-addon'); ?></button>
+            <button type="submit" class="button"><?php esc_html_e('Filter', 'addon-for-ultimate-410'); ?></button>
         </div>
         <?php
     }
 
     /**
-     * Bulk tag ekleme formu
+     * Bulk tag form.
      */
     private function bulk_tag_form()
     {
@@ -121,319 +142,243 @@ class UrlTableAddon extends UrlTable
         }
 
         ?>
-        <div style="margin-top: 20px; padding: 15px; background: #f0f0f1; border-radius: 5px;">
-            <h3><?php _e('Add Tags to Selected URLs', 'ultimate-410-addon'); ?></h3>
-            <p><?php _e('Select URLs above and enter tag name to add tags to their posts.', 'ultimate-410-addon'); ?></p>
-            <form method="post" id="ultimate-410-bulk-tag-form" style="display: flex; gap: 10px; align-items: center;">
-                <?php wp_nonce_field('ultimate_410_add_tags', 'ultimate_410_tags_nonce'); ?>
-                <input type="text" name="tag_name" id="tag_name" placeholder="<?php esc_attr_e('Enter tag name...', 'ultimate-410-addon'); ?>" style="width: 300px;" required />
-                <button type="submit" class="button button-primary"><?php _e('Add Tags', 'ultimate-410-addon'); ?></button>
-                <span id="tag-result" style="margin-left: 10px;"></span>
+        <div class="addon-for-ultimate-410-bulk-tags">
+            <h3><?php esc_html_e('Add Tags to Selected URLs', 'addon-for-ultimate-410'); ?></h3>
+            <p><?php esc_html_e('Select URLs above. Separate multiple tags with commas. Only posts with a unique matching path will be tagged.', 'addon-for-ultimate-410'); ?></p>
+            <form method="post" id="addon-for-ultimate-410-bulk-tag-form">
+                <label class="screen-reader-text" for="addon-for-ultimate-410-tag-name"><?php esc_html_e('Tag name', 'addon-for-ultimate-410'); ?></label>
+                <input type="text" name="tag_name" id="addon-for-ultimate-410-tag-name" placeholder="<?php esc_attr_e('Enter tag name...', 'addon-for-ultimate-410'); ?>" required />
+                <button type="submit" class="button button-primary"><?php esc_html_e('Add Tags', 'addon-for-ultimate-410'); ?></button>
+                <span id="addon-for-ultimate-410-tag-result" role="status"></span>
             </form>
         </div>
-        <script>
-        jQuery(document).ready(function($) {
-            $('#ultimate-410-bulk-tag-form').on('submit', function(e) {
-                e.preventDefault();
-
-                var selectedRules = [];
-                $('input[name="delete_ultimate_410_rules[]"]:checked').each(function() {
-                    selectedRules.push($(this).val());
-                });
-
-                if (selectedRules.length === 0) {
-                    alert('<?php esc_js(_e('Please select at least one URL', 'ultimate-410-addon')); ?>');
-                    return;
-                }
-
-                var tagName = $('#tag_name').val();
-                var $result = $('#tag-result');
-
-                $result.html('<span style="color: #999;">Processing...</span>');
-
-                $.ajax({
-                    url: ajaxurl,
-                    type: 'POST',
-                    data: {
-                        action: 'ultimate_410_add_tags',
-                        nonce: $('input[name="ultimate_410_tags_nonce"]').val(),
-                        rule_ids: selectedRules,
-                        tag_name: tagName
-                    },
-                    success: function(response) {
-                        if (response.success) {
-                            $result.html('<span style="color: green;">✓ ' + response.data.message + '</span>');
-                            setTimeout(function() {
-                                location.reload();
-                            }, 1500);
-                        } else {
-                            $result.html('<span style="color: red;">✗ ' + response.data.message + '</span>');
-                        }
-                    },
-                    error: function() {
-                        $result.html('<span style="color: red;">✗ Error occurred</span>');
-                    }
-                });
-            });
-        });
-        </script>
         <?php
     }
 
     /**
-     * Search box göster
+     * Render the search box.
      */
     public function search_box($text = '', $input_id = 'search')
     {
-        if (empty($_REQUEST['s']) && !$this->has_items()) {
+        $search = $this->request_text('s');
+        if ($search === '' && !$this->has_items() && !$this->tag_filter_too_broad) {
             return;
         }
 
         $input_id = $input_id . '-search-input';
+        $orderby = sanitize_key($this->request_text('orderby'));
+        $order = sanitize_key($this->request_text('order'));
 
-        if (!empty($_REQUEST['orderby'])) {
-            echo '<input type="hidden" name="orderby" value="' . esc_attr($_REQUEST['orderby']) . '" />';
+        if ($orderby !== '') {
+            echo '<input type="hidden" name="orderby" value="' . esc_attr($orderby) . '" />';
         }
-        if (!empty($_REQUEST['order'])) {
-            echo '<input type="hidden" name="order" value="' . esc_attr($_REQUEST['order']) . '" />';
+        if ($order !== '') {
+            echo '<input type="hidden" name="order" value="' . esc_attr($order) . '" />';
         }
         ?>
-        <div class="search-box" style="display: flex; align-items: center; gap: 5px; margin: 0;">
-            <label class="screen-reader-text" for="<?php echo esc_attr($input_id); ?>"><?php echo $text; ?>:</label>
-            <input type="search" id="<?php echo esc_attr($input_id); ?>" name="s" value="<?php _admin_search_query(); ?>" placeholder="<?php esc_attr_e('Search URL...', 'ultimate-410-addon'); ?>" style="margin: 0;" />
+        <div class="search-box">
+            <label class="screen-reader-text" for="<?php echo esc_attr($input_id); ?>"><?php echo esc_html($text); ?>:</label>
+            <input type="search" id="<?php echo esc_attr($input_id); ?>" name="s" value="<?php echo esc_attr($search); ?>" placeholder="<?php esc_attr_e('Search URL...', 'addon-for-ultimate-410'); ?>" />
             <?php submit_button($text, '', '', false, array('id' => 'search-submit')); ?>
         </div>
         <?php
     }
 
     /**
-     * prepare_items metodunu override et - search ve tag filter ekle
+     * Read a text request parameter; anything that is not a string counts as empty.
+     * These parameters only filter the list, as in core list tables, so they
+     * are read without a nonce.
      */
-    public function prepare_items()
+    private function request_text($key)
     {
-        $columns = $this->get_columns();
-        $this->_column_headers = [$columns, [], []];
-
-        $perPage = 100;
-        $paged = (int)(array_key_exists('paged', $_GET) ? $_GET['paged'] : 0);
-
-        // Search query'yi al
-        $search = isset($_REQUEST['s']) ? trim($_REQUEST['s']) : '';
-
-        // Tag filter'ı al
-        $filter_tag = isset($_REQUEST['filter_tag']) ? sanitize_text_field($_REQUEST['filter_tag']) : '';
-
-        if (!empty($filter_tag)) {
-            // Tag'e göre filtrele
-            $rules = $this->filter_by_tag($filter_tag, 100, $paged * $perPage);
-        } elseif (!empty($search)) {
-            // Search ile filtrelenmiş sonuçları al
-            $rules = $this->search_rules($search, 100, $paged * $perPage);
-        } else {
-            // Normal sonuçları al
-            $rules = $this->custom_table->getAllRulesDisplay(100, $paged * $perPage);
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filtering.
+        if (!isset($_REQUEST[$key]) || !is_string($_REQUEST[$key])) {
+            return '';
         }
 
-        $this->set_pagination_args([
-            'total_items' => $rules['total'],
-            'per_page'    => $perPage,
-        ]);
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filtering.
+        return sanitize_text_field(wp_unslash($_REQUEST[$key]));
+    }
 
-        $this->items = $rules['rules'];
+    private function selected_tag()
+    {
+        return sanitize_title($this->request_text('filter_tag'));
+    }
+
+    public function prepare_items()
+    {
+        global $wpdb;
+        $this->_column_headers = [$this->get_columns(), [], []];
+
+        $this->tag_filter_too_broad = false;
+        $limit = ADDON_FOR_ULTIMATE_410_PAGE_SIZE;
+        $offset = ($this->get_pagenum() - 1) * $limit;
+        $search = $this->request_text('s');
+        $tag = $this->selected_tag();
+        $table = $this->custom_table->getTableName();
+        // An empty search gives '%%', which matches every rule.
+        $like = '%' . $wpdb->esc_like($search) . '%';
+
+        if ($tag !== '') {
+            $matches = $this->filter_by_tag($tag, $like);
+            $total = count($matches);
+            $this->items = array_slice($matches, $offset, $limit);
+        } else {
+            // The rules live in Ultimate 410's own table and change without
+            // any hook that could clear a cache, so they are read directly.
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery
+            $total = (int) $wpdb->get_var($wpdb->prepare(
+                'SELECT COUNT(*) FROM %i WHERE request LIKE %s',
+                $table,
+                $like
+            ));
+            $this->items = $wpdb->get_results($wpdb->prepare(
+                'SELECT * FROM %i WHERE request LIKE %s ORDER BY id ASC LIMIT %d, %d',
+                $table,
+                $like,
+                $offset,
+                $limit
+            ));
+            // phpcs:enable
+        }
+
+        $this->set_pagination_args(['total_items' => $total, 'per_page' => $limit]);
     }
 
     /**
-     * Tag'e göre filtrele
+     * Look up the paths of the posts assigned to the tag through the index.
+     * Trashed posts are included. Ambiguous matches are dropped the same way
+     * the table and the AJAX handler drop them.
      */
-    private function filter_by_tag($tag_slug, $limit = 100, $offset = 0)
+    private function filter_by_tag($slug, $like)
     {
         global $wpdb;
-        $table_name = $this->custom_table->getTableName();
-
-        // Önce tag'e sahip post'ları al
-        $tag = get_term_by('slug', $tag_slug, 'post_tag');
+        $tag = get_term_by('slug', $slug, 'post_tag');
         if (!$tag) {
-            return ['total' => 0, 'rules' => []];
+            return [];
         }
 
-        $posts_with_tag = get_posts(array(
-            'tag' => $tag_slug,
-            'posts_per_page' => -1,
-            'fields' => 'ids',
-            'post_status' => 'any'
-        ));
-
-        if (empty($posts_with_tag)) {
-            return ['total' => 0, 'rules' => []];
+        $ids = get_objects_in_term($tag->term_id, 'post_tag');
+        if (is_wp_error($ids) || !$ids) {
+            return [];
         }
 
-        // Tüm 410 URL'leri al
-        $all_rules = $wpdb->get_results("SELECT * FROM {$table_name}");
-        $matching_rules = [];
+        $tagged = array_fill_keys($ids, true);
+        $table = $this->custom_table->getTableName();
+        $matches = [];
 
-        foreach ($all_rules as $rule) {
-            if ($rule->regex) {
+        foreach (array_chunk($ids, 200) as $batch) {
+            _prime_post_caches($batch, false, true);
+            $paths = [];
+            foreach ($batch as $id) {
+                $path = addon_for_ultimate_410_post_path(get_post($id));
+                if ($path !== false) {
+                    $paths[] = $path;
+                }
+            }
+            if (!$paths) {
                 continue;
             }
 
-            $url = rawurldecode($rule->request);
-            $post_id = $this->get_post_id_from_url($url);
-
-            if ($post_id && in_array($post_id, $posts_with_tag)) {
-                $matching_rules[] = $rule;
+            $placeholders = implode(', ', array_fill(0, count($paths), '%s'));
+            // Read directly for the same reason as in prepare_items().
+            // $placeholders only holds one %s per path.
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders
+            $rules = $wpdb->get_results($wpdb->prepare(
+                "SELECT * FROM %i WHERE request LIKE %s AND regex = 0 AND request IN ($placeholders)",
+                array_merge([$table, $like], $paths)
+            ));
+            // phpcs:enable
+            foreach ($rules as $rule) {
+                $matches[$rule->id] = $rule;
+            }
+            if (count($matches) > self::MAX_TAG_CANDIDATES) {
+                $this->tag_filter_too_broad = true;
+                return [];
             }
         }
 
-        return [
-            'total' => count($matching_rules),
-            'rules' => array_slice($matching_rules, $offset, $limit)
-        ];
+        foreach ($matches as $id => $rule) {
+            $post_id = addon_for_ultimate_410_get_post_id($rule->request);
+            if (!$post_id || !isset($tagged[$post_id])) {
+                unset($matches[$id]);
+            }
+        }
+        ksort($matches, SORT_NUMERIC);
+        return $matches;
     }
 
     /**
-     * Search fonksiyonu - URL/slug'a göre arama
-     */
-    private function search_rules($search, $limit = 100, $offset = 0)
-    {
-        global $wpdb;
-        $table_name = $this->custom_table->getTableName();
-
-        // URL'e göre ara
-        $where = $wpdb->prepare("WHERE request LIKE %s", '%' . $wpdb->esc_like($search) . '%');
-        $limitString = sprintf('LIMIT %d, %d', $offset, $limit);
-
-        return [
-            'total' => $wpdb->get_var("SELECT COUNT(*) FROM {$table_name} {$where}"),
-            'rules' => $wpdb->get_results("SELECT * FROM {$table_name} {$where} {$limitString}")
-        ];
-    }
-
-    /**
-     * Post ID sütunu için içerik oluştur
+     * Build the content of the Post ID column.
      */
     public function column_post_id($rule)
     {
-        // Regex ise, post ID bulamayız
+        // A regex rule has no single post.
         if ($rule->regex) {
-            return '<span style="color: #999;">-</span>';
+            return '<span class="addon-for-ultimate-410-muted">-</span>';
         }
 
-        // URL'den post ID'sini bul
-        $url = rawurldecode($rule->request);
-        $post_id = $this->get_post_id_from_url($url);
+        // Resolve the post ID from the rule path.
+        $post_id = addon_for_ultimate_410_get_post_id($rule->request);
 
         if ($post_id) {
-            // Edit linkini oluştur
             $edit_link = get_edit_post_link($post_id);
-            $post_title = get_the_title($post_id);
-            $post_type = get_post_type($post_id);
+            $post_type = '<div class="addon-for-ultimate-410-post-type">' . esc_html(get_post_type($post_id)) . '</div>';
+
+            if (!$edit_link) {
+                // The current user cannot edit this post: show the ID without a link.
+                return sprintf('<strong>#%d</strong>%s', $post_id, $post_type);
+            }
 
             return sprintf(
-                '<a href="%s" title="%s" target="_blank" style="text-decoration: none;">
+                '<a href="%s" title="%s" target="_blank" class="addon-for-ultimate-410-post-link">
                     <strong>#%d</strong>
-                    <span class="dashicons dashicons-edit" style="font-size: 14px; vertical-align: middle;"></span>
-                </a>
-                <div style="font-size: 11px; color: #666;">%s</div>',
+                    <span class="dashicons dashicons-edit"></span>
+                </a>%s',
                 esc_url($edit_link),
-                esc_attr(sprintf(__('Edit: %s', 'ultimate-410-addon'), $post_title)),
+                /* translators: %s: Post title. */
+                esc_attr(sprintf(__('Edit: %s', 'addon-for-ultimate-410'), get_the_title($post_id))),
                 $post_id,
-                esc_html($post_type)
+                $post_type
             );
         }
 
-        return '<span style="color: #999;">' . __('Not Found', 'ultimate-410-addon') . '</span>';
+        return '<span class="addon-for-ultimate-410-muted">' . esc_html__('Not Found', 'addon-for-ultimate-410') . '</span>';
     }
 
     /**
-     * Tags sütunu için içerik oluştur
+     * Build the content of the Tags column.
      */
     public function column_tags($rule)
     {
-        // Regex ise, post ID bulamayız
+        // A regex rule has no single post.
         if ($rule->regex) {
-            return '<span style="color: #999;">-</span>';
+            return '<span class="addon-for-ultimate-410-muted">-</span>';
         }
 
-        // URL'den post ID'sini bul
-        $url = rawurldecode($rule->request);
-        $post_id = $this->get_post_id_from_url($url);
+        // Resolve the post ID from the rule path.
+        $post_id = addon_for_ultimate_410_get_post_id($rule->request);
 
         if (!$post_id) {
-            return '<span style="color: #999;">-</span>';
+            return '<span class="addon-for-ultimate-410-muted">-</span>';
         }
 
-        // Post'un etiketlerini al
+        // Get the post's tags.
         $tags = get_the_tags($post_id);
 
         if (empty($tags) || is_wp_error($tags)) {
-            return '<span style="color: #999;">' . __('No tags', 'ultimate-410-addon') . '</span>';
+            return '<span class="addon-for-ultimate-410-muted">' . esc_html__('No tags', 'addon-for-ultimate-410') . '</span>';
         }
 
-        // Etiketleri göster
+        // Render the tags.
         $tag_links = array_map(function($tag) {
             return sprintf(
-                '<a href="%s" style="display: inline-block; background: #f0f0f1; padding: 2px 8px; margin: 2px; border-radius: 3px; text-decoration: none; font-size: 11px;">%s</a>',
-                admin_url('edit.php?tag=' . $tag->slug),
+                '<a href="%s" class="addon-for-ultimate-410-tag">%s</a>',
+                esc_url(add_query_arg('tag', $tag->slug, admin_url('edit.php'))),
                 esc_html($tag->name)
             );
         }, $tags);
 
         return implode(' ', $tag_links);
-    }
-
-    /**
-     * URL'den post ID'sini bul
-     *
-     * @param string $url URL path
-     * @return int|false Post ID veya false
-     */
-    private function get_post_id_from_url($url)
-    {
-        // Başındaki slash'ı temizle
-        $url = ltrim($url, '/');
-
-        // Boş ise anasayfa
-        if (empty($url)) {
-            return get_option('page_on_front');
-        }
-
-        // Tam URL oluştur
-        $full_url = home_url('/' . $url);
-
-        // url_to_postid fonksiyonunu kullan
-        $post_id = url_to_postid($full_url);
-
-        if ($post_id) {
-            return $post_id;
-        }
-
-        // Alternatif: Query ile dene
-        global $wpdb;
-
-        // Post slug ile ara
-        $post_id = $wpdb->get_var($wpdb->prepare(
-            "SELECT ID FROM {$wpdb->posts} WHERE post_name = %s AND post_status IN ('publish', 'draft', 'pending', 'private', 'trash') LIMIT 1",
-            sanitize_title($url)
-        ));
-
-        if ($post_id) {
-            return (int) $post_id;
-        }
-
-        // Son deneme: URL path'ini parse et
-        $parts = explode('/', trim($url, '/'));
-        if (!empty($parts)) {
-            $slug = end($parts);
-            $post_id = $wpdb->get_var($wpdb->prepare(
-                "SELECT ID FROM {$wpdb->posts} WHERE post_name = %s AND post_status IN ('publish', 'draft', 'pending', 'private', 'trash') LIMIT 1",
-                sanitize_title($slug)
-            ));
-
-            if ($post_id) {
-                return (int) $post_id;
-            }
-        }
-
-        return false;
     }
 }
