@@ -1,6 +1,6 @@
 <?php
 
-namespace Wolinka\AddonForUltimate410;
+namespace Wolinka\GoneKitForUltimate410;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -43,8 +43,8 @@ class UrlTableAddon extends UrlTable
         $new_columns = [];
         foreach ($columns as $key => $value) {
             if ($key === 'actions') {
-                $new_columns['post_id'] = esc_html__('Post ID', 'addon-for-ultimate-410');
-                $new_columns['tags'] = esc_html__('Tags', 'addon-for-ultimate-410');
+                $new_columns['post_id'] = esc_html__('Post ID', 'gonekit-for-ultimate-410');
+                $new_columns['tags'] = esc_html__('Tags', 'gonekit-for-ultimate-410');
             }
             $new_columns[$key] = $value;
         }
@@ -76,7 +76,7 @@ class UrlTableAddon extends UrlTable
         $page = sanitize_key($this->request_text('page'));
         $tab = $this->request_text('tab');
         ?>
-        <form method="get" class="addon-for-ultimate-410-filters">
+        <form method="get" class="gonekit-for-ultimate-410-filters">
             <input type="hidden" name="page" value="<?php echo esc_attr($page); ?>" />
             <?php if ($tab !== '') : ?>
                 <input type="hidden" name="tab" value="<?php echo esc_attr($tab); ?>" />
@@ -84,14 +84,14 @@ class UrlTableAddon extends UrlTable
 
             <?php $this->tag_filter(); ?>
 
-            <?php $this->search_box(__('Search', 'addon-for-ultimate-410'), 'addon-for-ultimate-410'); ?>
+            <?php $this->search_box(__('Search', 'gonekit-for-ultimate-410'), 'gonekit-for-ultimate-410'); ?>
         </form>
         <?php
         if ($this->tag_filter_too_broad) {
             echo '<div class="notice notice-warning inline"><p>';
             printf(
                 /* translators: %d: Maximum number of rules checked for a single tag filter. */
-                esc_html__('More than %d rules need checking for this tag. Narrow the results using the URL search.', 'addon-for-ultimate-410'),
+                esc_html__('More than %d rules need checking for this tag. Narrow the results using the URL search.', 'gonekit-for-ultimate-410'),
                 absint(self::MAX_TAG_CANDIDATES)
             );
             echo '</p></div>';
@@ -117,17 +117,17 @@ class UrlTableAddon extends UrlTable
         }
 
         ?>
-        <div class="addon-for-ultimate-410-tag-filter">
-            <label class="screen-reader-text" for="addon-for-ultimate-410-filter-tag"><?php esc_html_e('Filter by tag', 'addon-for-ultimate-410'); ?></label>
-            <select name="filter_tag" id="addon-for-ultimate-410-filter-tag">
-                <option value=""><?php esc_html_e('All Tags', 'addon-for-ultimate-410'); ?></option>
+        <div class="gonekit-for-ultimate-410-tag-filter">
+            <label class="screen-reader-text" for="gonekit-for-ultimate-410-filter-tag"><?php esc_html_e('Filter by tag', 'gonekit-for-ultimate-410'); ?></label>
+            <select name="filter_tag" id="gonekit-for-ultimate-410-filter-tag">
+                <option value=""><?php esc_html_e('All Tags', 'gonekit-for-ultimate-410'); ?></option>
                 <?php foreach ($tags as $tag) : ?>
                     <option value="<?php echo esc_attr($tag->slug); ?>" <?php selected($selected_tag, $tag->slug); ?>>
                         <?php echo esc_html($tag->name); ?> (<?php echo absint($tag->count); ?>)
                     </option>
                 <?php endforeach; ?>
             </select>
-            <button type="submit" class="button"><?php esc_html_e('Filter', 'addon-for-ultimate-410'); ?></button>
+            <button type="submit" class="button"><?php esc_html_e('Filter', 'gonekit-for-ultimate-410'); ?></button>
         </div>
         <?php
     }
@@ -142,14 +142,14 @@ class UrlTableAddon extends UrlTable
         }
 
         ?>
-        <div class="addon-for-ultimate-410-bulk-tags">
-            <h3><?php esc_html_e('Add Tags to Selected URLs', 'addon-for-ultimate-410'); ?></h3>
-            <p><?php esc_html_e('Select URLs above. Separate multiple tags with commas. Only posts with a unique matching path will be tagged.', 'addon-for-ultimate-410'); ?></p>
-            <form method="post" id="addon-for-ultimate-410-bulk-tag-form">
-                <label class="screen-reader-text" for="addon-for-ultimate-410-tag-name"><?php esc_html_e('Tag name', 'addon-for-ultimate-410'); ?></label>
-                <input type="text" name="tag_name" id="addon-for-ultimate-410-tag-name" placeholder="<?php esc_attr_e('Enter tag name...', 'addon-for-ultimate-410'); ?>" required />
-                <button type="submit" class="button button-primary"><?php esc_html_e('Add Tags', 'addon-for-ultimate-410'); ?></button>
-                <span id="addon-for-ultimate-410-tag-result" role="status"></span>
+        <div class="gonekit-for-ultimate-410-bulk-tags">
+            <h3><?php esc_html_e('Add Tags to Selected URLs', 'gonekit-for-ultimate-410'); ?></h3>
+            <p><?php esc_html_e('Select URLs above. Separate multiple tags with commas. Only posts with a unique matching path will be tagged.', 'gonekit-for-ultimate-410'); ?></p>
+            <form method="post" id="gonekit-for-ultimate-410-bulk-tag-form">
+                <label class="screen-reader-text" for="gonekit-for-ultimate-410-tag-name"><?php esc_html_e('Tag name', 'gonekit-for-ultimate-410'); ?></label>
+                <input type="text" name="tag_name" id="gonekit-for-ultimate-410-tag-name" placeholder="<?php esc_attr_e('Enter tag name...', 'gonekit-for-ultimate-410'); ?>" required />
+                <button type="submit" class="button button-primary"><?php esc_html_e('Add Tags', 'gonekit-for-ultimate-410'); ?></button>
+                <span id="gonekit-for-ultimate-410-tag-result" role="status"></span>
             </form>
         </div>
         <?php
@@ -178,7 +178,7 @@ class UrlTableAddon extends UrlTable
         ?>
         <div class="search-box">
             <label class="screen-reader-text" for="<?php echo esc_attr($input_id); ?>"><?php echo esc_html($text); ?>:</label>
-            <input type="search" id="<?php echo esc_attr($input_id); ?>" name="s" value="<?php echo esc_attr($search); ?>" placeholder="<?php esc_attr_e('Search URL...', 'addon-for-ultimate-410'); ?>" />
+            <input type="search" id="<?php echo esc_attr($input_id); ?>" name="s" value="<?php echo esc_attr($search); ?>" placeholder="<?php esc_attr_e('Search URL...', 'gonekit-for-ultimate-410'); ?>" />
             <?php submit_button($text, '', '', false, array('id' => 'search-submit')); ?>
         </div>
         <?php
@@ -211,7 +211,7 @@ class UrlTableAddon extends UrlTable
         $this->_column_headers = [$this->get_columns(), [], []];
 
         $this->tag_filter_too_broad = false;
-        $limit = ADDON_FOR_ULTIMATE_410_PAGE_SIZE;
+        $limit = GONEKIT_FOR_ULTIMATE_410_PAGE_SIZE;
         $offset = ($this->get_pagenum() - 1) * $limit;
         $search = $this->request_text('s');
         $tag = $this->selected_tag();
@@ -271,7 +271,7 @@ class UrlTableAddon extends UrlTable
             _prime_post_caches($batch, false, true);
             $paths = [];
             foreach ($batch as $id) {
-                $path = addon_for_ultimate_410_post_path(get_post($id));
+                $path = gonekit_for_ultimate_410_post_path(get_post($id));
                 if ($path !== false) {
                     $paths[] = $path;
                 }
@@ -299,7 +299,7 @@ class UrlTableAddon extends UrlTable
         }
 
         foreach ($matches as $id => $rule) {
-            $post_id = addon_for_ultimate_410_get_post_id($rule->request);
+            $post_id = gonekit_for_ultimate_410_get_post_id($rule->request);
             if (!$post_id || !isset($tagged[$post_id])) {
                 unset($matches[$id]);
             }
@@ -315,15 +315,15 @@ class UrlTableAddon extends UrlTable
     {
         // A regex rule has no single post.
         if ($rule->regex) {
-            return '<span class="addon-for-ultimate-410-muted">-</span>';
+            return '<span class="gonekit-for-ultimate-410-muted">-</span>';
         }
 
         // Resolve the post ID from the rule path.
-        $post_id = addon_for_ultimate_410_get_post_id($rule->request);
+        $post_id = gonekit_for_ultimate_410_get_post_id($rule->request);
 
         if ($post_id) {
             $edit_link = get_edit_post_link($post_id);
-            $post_type = '<div class="addon-for-ultimate-410-post-type">' . esc_html(get_post_type($post_id)) . '</div>';
+            $post_type = '<div class="gonekit-for-ultimate-410-post-type">' . esc_html(get_post_type($post_id)) . '</div>';
 
             if (!$edit_link) {
                 // The current user cannot edit this post: show the ID without a link.
@@ -331,19 +331,19 @@ class UrlTableAddon extends UrlTable
             }
 
             return sprintf(
-                '<a href="%s" title="%s" target="_blank" class="addon-for-ultimate-410-post-link">
+                '<a href="%s" title="%s" target="_blank" class="gonekit-for-ultimate-410-post-link">
                     <strong>#%d</strong>
                     <span class="dashicons dashicons-edit"></span>
                 </a>%s',
                 esc_url($edit_link),
                 /* translators: %s: Post title. */
-                esc_attr(sprintf(__('Edit: %s', 'addon-for-ultimate-410'), get_the_title($post_id))),
+                esc_attr(sprintf(__('Edit: %s', 'gonekit-for-ultimate-410'), get_the_title($post_id))),
                 $post_id,
                 $post_type
             );
         }
 
-        return '<span class="addon-for-ultimate-410-muted">' . esc_html__('Not Found', 'addon-for-ultimate-410') . '</span>';
+        return '<span class="gonekit-for-ultimate-410-muted">' . esc_html__('Not Found', 'gonekit-for-ultimate-410') . '</span>';
     }
 
     /**
@@ -353,27 +353,27 @@ class UrlTableAddon extends UrlTable
     {
         // A regex rule has no single post.
         if ($rule->regex) {
-            return '<span class="addon-for-ultimate-410-muted">-</span>';
+            return '<span class="gonekit-for-ultimate-410-muted">-</span>';
         }
 
         // Resolve the post ID from the rule path.
-        $post_id = addon_for_ultimate_410_get_post_id($rule->request);
+        $post_id = gonekit_for_ultimate_410_get_post_id($rule->request);
 
         if (!$post_id) {
-            return '<span class="addon-for-ultimate-410-muted">-</span>';
+            return '<span class="gonekit-for-ultimate-410-muted">-</span>';
         }
 
         // Get the post's tags.
         $tags = get_the_tags($post_id);
 
         if (empty($tags) || is_wp_error($tags)) {
-            return '<span class="addon-for-ultimate-410-muted">' . esc_html__('No tags', 'addon-for-ultimate-410') . '</span>';
+            return '<span class="gonekit-for-ultimate-410-muted">' . esc_html__('No tags', 'gonekit-for-ultimate-410') . '</span>';
         }
 
         // Render the tags.
         $tag_links = array_map(function($tag) {
             return sprintf(
-                '<a href="%s" class="addon-for-ultimate-410-tag">%s</a>',
+                '<a href="%s" class="gonekit-for-ultimate-410-tag">%s</a>',
                 esc_url(add_query_arg('tag', $tag->slug, admin_url('edit.php'))),
                 esc_html($tag->name)
             );

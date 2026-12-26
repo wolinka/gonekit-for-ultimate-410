@@ -1,6 +1,6 @@
 [🇹🇷 Türkçe (Turkish)](README-tr.md) | [🇬🇧 English](README.md)
 
-# Addon for Ultimate 410
+# GoneKit: URL Tools for Ultimate 410
 
 A WordPress plugin that extends the URL table of [Ultimate 410](https://wordpress.org/plugins/ultimate-410/) with a Post ID column, post tags, a tag filter, URL search and bulk tagging.
 
@@ -16,7 +16,7 @@ A WordPress plugin that extends the URL table of [Ultimate 410](https://wordpres
 ## ⚙️ Installation
 
 1. Install and activate [Ultimate 410](https://wordpress.org/plugins/ultimate-410/).
-2. Upload the folder to `/wp-content/plugins/` as `addon-for-ultimate-410`.
+2. Upload the folder to `/wp-content/plugins/` as `gonekit-for-ultimate-410`.
 3. Activate the plugin through the **Plugins** menu in WordPress.
 4. Go to **Settings > Ultimate 410** to see the new columns, the filter and the bulk tag form.
 
@@ -33,8 +33,8 @@ Ultimate 410 has no hook for replacing its table, so the addon swaps the table c
 ## 📁 File Structure
 
 ```
-addon-for-ultimate-410/
-├── addon-for-ultimate-410.php      # Main plugin file: bootstrap, AJAX handler
+gonekit-for-ultimate-410/
+├── gonekit-for-ultimate-410.php    # Main plugin file: bootstrap, AJAX handler
 ├── includes/
 │   ├── post-matching.php           # Rule and post matching
 │   └── class-url-table-addon.php   # Extended UrlTable class

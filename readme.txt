@@ -1,4 +1,4 @@
-=== Addon for Ultimate 410 ===
+=== GoneKit: URL Tools for Ultimate 410 ===
 Contributors:      wolinka
 Tags:              410, gone, deleted content, post tags, ultimate-410
 Requires at least: 6.5
@@ -12,7 +12,7 @@ Adds a Post ID column, post tags, a tag filter, URL search and bulk tagging to t
 
 == Description ==
 
-Addon for Ultimate 410 extends the URL table on the settings page of the
+GoneKit extends the URL table on the settings page of the
 [Ultimate 410](https://wordpress.org/plugins/ultimate-410/) plugin. For every 410
 rule it shows which post the URL belonged to, so you can see what was removed,
 open it, and group the removed posts with tags.
@@ -42,13 +42,13 @@ This plugin is an add-on. It needs the free
 be installed and active, and does nothing without it. It was tested with
 Ultimate 410 version 1.2.0.
 
-Addon for Ultimate 410 is an independent plugin. It is not affiliated with,
+GoneKit is an independent plugin. It is not affiliated with,
 endorsed by or sponsored by the authors of Ultimate 410.
 
 == Installation ==
 
 1. Install and activate Ultimate 410.
-2. Install the plugin: Plugins > Add New, search for "Addon for Ultimate 410",
+2. Install the plugin: Plugins > Add New, search for "GoneKit",
    then activate it.
 3. Go to Settings > Ultimate 410. The URL table now has the new columns, the tag
    filter, the search box and the "Add Tags to Selected URLs" form.

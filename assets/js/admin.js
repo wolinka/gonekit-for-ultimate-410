@@ -1,7 +1,7 @@
-/* global jQuery, addonForUltimate410 */
+/* global jQuery, gonekitForUltimate410 */
 jQuery(function ($) {
-    var settings = addonForUltimate410;
-    var $result = $('#addon-for-ultimate-410-tag-result');
+    var settings = gonekitForUltimate410;
+    var $result = $('#gonekit-for-ultimate-410-tag-result');
 
     function show(state, text) {
         $result
@@ -10,7 +10,7 @@ jQuery(function ($) {
             .text(text);
     }
 
-    $('#addon-for-ultimate-410-bulk-tag-form').on('submit', function (e) {
+    $('#gonekit-for-ultimate-410-bulk-tag-form').on('submit', function (e) {
         e.preventDefault();
 
         // The checkboxes belong to the Ultimate 410 table.
@@ -32,7 +32,7 @@ jQuery(function ($) {
                 action: settings.action,
                 nonce: settings.nonce,
                 rule_ids: selectedRules,
-                tag_name: $('#addon-for-ultimate-410-tag-name').val()
+                tag_name: $('#gonekit-for-ultimate-410-tag-name').val()
             },
             success: function (response) {
                 if (response.success) {

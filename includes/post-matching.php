@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
  *
  * @return string
  */
-function addon_for_ultimate_410_post_slug($post)
+function gonekit_for_ultimate_410_post_slug($post)
 {
     if ($post->post_status !== 'trash') {
         return $post->post_name;
@@ -30,7 +30,7 @@ function addon_for_ultimate_410_post_slug($post)
  *
  * @return string|false
  */
-function addon_for_ultimate_410_post_path($post)
+function gonekit_for_ultimate_410_post_path($post)
 {
     $type = $post ? get_post_type_object($post->post_type) : null;
     if (!$type || !$type->public || $type->name === 'attachment'
@@ -38,7 +38,7 @@ function addon_for_ultimate_410_post_path($post)
         return false;
     }
 
-    $name = addon_for_ultimate_410_post_slug($post);
+    $name = gonekit_for_ultimate_410_post_slug($post);
     if ($name === '') {
         return false;
     }
@@ -47,7 +47,7 @@ function addon_for_ultimate_410_post_path($post)
         // Trashed ancestors also enter the path with their original slugs.
         foreach (get_post_ancestors($post) as $ancestor_id) {
             $ancestor = get_post($ancestor_id);
-            $ancestor_name = $ancestor ? addon_for_ultimate_410_post_slug($ancestor) : '';
+            $ancestor_name = $ancestor ? gonekit_for_ultimate_410_post_slug($ancestor) : '';
             if ($ancestor_name === '') {
                 return false;
             }
@@ -81,7 +81,7 @@ function addon_for_ultimate_410_post_path($post)
  *
  * @return int|false
  */
-function addon_for_ultimate_410_get_post_id($url)
+function gonekit_for_ultimate_410_get_post_id($url)
 {
     global $wpdb;
     static $cache = [];
@@ -139,7 +139,7 @@ function addon_for_ultimate_410_get_post_id($url)
 
     $match = false;
     foreach (array_unique($ids) as $id) {
-        if (addon_for_ultimate_410_post_path(get_post($id)) !== $path) {
+        if (gonekit_for_ultimate_410_post_path(get_post($id)) !== $path) {
             continue;
         }
         if ($match) {

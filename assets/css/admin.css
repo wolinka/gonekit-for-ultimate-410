@@ -1,4 +1,4 @@
-.addon-for-ultimate-410-filters {
+.gonekit-for-ultimate-410-filters {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -6,72 +6,72 @@
     margin-bottom: 10px;
 }
 
-.addon-for-ultimate-410-tag-filter,
-.addon-for-ultimate-410-filters .search-box {
+.gonekit-for-ultimate-410-tag-filter,
+.gonekit-for-ultimate-410-filters .search-box {
     display: flex;
     align-items: center;
     gap: 5px;
     margin: 0;
 }
 
-.addon-for-ultimate-410-tag-filter select,
-.addon-for-ultimate-410-tag-filter .button {
+.gonekit-for-ultimate-410-tag-filter select,
+.gonekit-for-ultimate-410-tag-filter .button {
     height: 32px;
 }
 
-.addon-for-ultimate-410-filters .search-box input[type="search"] {
+.gonekit-for-ultimate-410-filters .search-box input[type="search"] {
     margin: 0;
 }
 
-.addon-for-ultimate-410-bulk-tags {
+.gonekit-for-ultimate-410-bulk-tags {
     margin-top: 20px;
     padding: 15px;
     background: #f0f0f1;
     border-radius: 5px;
 }
 
-.addon-for-ultimate-410-bulk-tags form {
+.gonekit-for-ultimate-410-bulk-tags form {
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-#addon-for-ultimate-410-tag-name {
+#gonekit-for-ultimate-410-tag-name {
     width: 300px;
 }
 
-#addon-for-ultimate-410-tag-result {
+#gonekit-for-ultimate-410-tag-result {
     margin-left: 10px;
 }
 
-#addon-for-ultimate-410-tag-result.is-busy,
-.addon-for-ultimate-410-muted {
+#gonekit-for-ultimate-410-tag-result.is-busy,
+.gonekit-for-ultimate-410-muted {
     color: #999;
 }
 
-#addon-for-ultimate-410-tag-result.is-success {
+#gonekit-for-ultimate-410-tag-result.is-success {
     color: green;
 }
 
-#addon-for-ultimate-410-tag-result.is-error {
+#gonekit-for-ultimate-410-tag-result.is-error {
     color: red;
 }
 
-.addon-for-ultimate-410-post-link {
+.gonekit-for-ultimate-410-post-link {
     text-decoration: none;
 }
 
-.addon-for-ultimate-410-post-link .dashicons {
+.gonekit-for-ultimate-410-post-link .dashicons {
     font-size: 14px;
     vertical-align: middle;
 }
 
-.addon-for-ultimate-410-post-type {
+.gonekit-for-ultimate-410-post-type {
     font-size: 11px;
     color: #666;
 }
 
-.addon-for-ultimate-410-tag {
+.gonekit-for-ultimate-410-tag {
     display: inline-block;
     margin: 2px;
     padding: 2px 8px;

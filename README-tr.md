@@ -1,6 +1,6 @@
 [🇹🇷 Türkçe (Turkish)](README-tr.md) | [🇬🇧 English](README.md)
 
-# Addon for Ultimate 410
+# GoneKit: URL Tools for Ultimate 410
 
 [Ultimate 410](https://wordpress.org/plugins/ultimate-410/) eklentisinin URL tablosuna Post ID sütunu, yazı etiketleri, etiket filtresi, URL araması ve toplu etiketleme ekleyen bir WordPress eklentisi.
 
@@ -16,7 +16,7 @@
 ## ⚙️ Kurulum
 
 1. [Ultimate 410](https://wordpress.org/plugins/ultimate-410/) eklentisini kurup etkinleştirin.
-2. Klasörü `/wp-content/plugins/` dizinine `addon-for-ultimate-410` adıyla yükleyin.
+2. Klasörü `/wp-content/plugins/` dizinine `gonekit-for-ultimate-410` adıyla yükleyin.
 3. Eklentiyi WordPress'teki **Eklentiler** menüsünden etkinleştirin.
 4. Yeni sütunları, filtreyi ve toplu etiket formunu görmek için **Ayarlar > Ultimate 410** sayfasına gidin.
 
@@ -33,8 +33,8 @@ Ultimate 410 tablosunu değiştirmek için bir hook sunmadığından, eklenti ay
 ## 📁 Dosya Yapısı
 
 ```
-addon-for-ultimate-410/
-├── addon-for-ultimate-410.php      # Ana eklenti dosyası: başlatma, AJAX işleyicisi
+gonekit-for-ultimate-410/
+├── gonekit-for-ultimate-410.php    # Ana eklenti dosyası: başlatma, AJAX işleyicisi
 ├── includes/
 │   ├── post-matching.php           # Kural ve yazı eşleştirme
 │   └── class-url-table-addon.php   # Genişletilmiş UrlTable sınıfı

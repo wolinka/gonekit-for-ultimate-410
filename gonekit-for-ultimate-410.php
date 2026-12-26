@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name:       Addon for Ultimate 410
- * Plugin URI:        https://github.com/wolinka/addon-for-ultimate-410
+ * Plugin Name:       GoneKit: URL Tools for Ultimate 410
+ * Plugin URI:        https://github.com/wolinka/gonekit-for-ultimate-410
  * Description:       Adds a Post ID column, tag management and search to the Ultimate 410 URL table.
  * Version:           1.0.0
  * Requires at least: 6.5
@@ -11,24 +11,24 @@
  * Author URI:        https://wolinka.com.tr
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       addon-for-ultimate-410
+ * Text Domain:       gonekit-for-ultimate-410
  */
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-const ADDON_FOR_ULTIMATE_410_VERSION = '1.0.0';
-const ADDON_FOR_ULTIMATE_410_PAGE_SIZE = 100;
+const GONEKIT_FOR_ULTIMATE_410_VERSION = '1.0.0';
+const GONEKIT_FOR_ULTIMATE_410_PAGE_SIZE = 100;
 
 /**
  * The addon only works in the admin area and only next to Ultimate 410.
  * WordPress loads this file before Ultimate 410, so wait until every plugin
  * is loaded before checking for it.
  */
-add_action('plugins_loaded', 'addon_for_ultimate_410_init', 100);
+add_action('plugins_loaded', 'gonekit_for_ultimate_410_init', 100);
 
-function addon_for_ultimate_410_init()
+function gonekit_for_ultimate_410_init()
 {
     // UrlTable is left out on purpose: loading it this early is fatal, because
     // WP_List_Table, its parent class, is not available yet.
@@ -41,10 +41,10 @@ function addon_for_ultimate_410_init()
 
     require_once __DIR__ . '/includes/post-matching.php';
 
-    add_action('wp_ajax_addon_for_ultimate_410_add_tags', 'addon_for_ultimate_410_ajax_add_tags');
+    add_action('wp_ajax_gonekit_for_ultimate_410_add_tags', 'gonekit_for_ultimate_410_ajax_add_tags');
 
-    if (!addon_for_ultimate_410_replace_table()) {
-        add_action('admin_notices', 'addon_for_ultimate_410_integration_notice');
+    if (!gonekit_for_ultimate_410_replace_table()) {
+        add_action('admin_notices', 'gonekit_for_ultimate_410_integration_notice');
     }
 }
 
@@ -57,7 +57,7 @@ function addon_for_ultimate_410_init()
  *
  * @return bool False when the closure was not found.
  */
-function addon_for_ultimate_410_replace_table()
+function gonekit_for_ultimate_410_replace_table()
 {
     global $wp_filter;
 
@@ -89,8 +89,8 @@ function addon_for_ultimate_410_replace_table()
 
                 require_once __DIR__ . '/includes/class-url-table-addon.php';
 
-                $page->setTable(new \Wolinka\AddonForUltimate410\UrlTableAddon($custom_table));
-                add_action('admin_enqueue_scripts', 'addon_for_ultimate_410_enqueue_assets');
+                $page->setTable(new \Wolinka\GoneKitForUltimate410\UrlTableAddon($custom_table));
+                add_action('admin_enqueue_scripts', 'gonekit_for_ultimate_410_enqueue_assets');
             }, $priority);
 
             return true;
@@ -104,29 +104,29 @@ function addon_for_ultimate_410_replace_table()
  * Load the script and styles of the table. Hooked only on the Ultimate 410
  * settings page.
  */
-function addon_for_ultimate_410_enqueue_assets()
+function gonekit_for_ultimate_410_enqueue_assets()
 {
     wp_enqueue_style(
-        'addon-for-ultimate-410',
+        'gonekit-for-ultimate-410',
         plugins_url('assets/css/admin.css', __FILE__),
         [],
-        ADDON_FOR_ULTIMATE_410_VERSION
+        GONEKIT_FOR_ULTIMATE_410_VERSION
     );
     wp_enqueue_script(
-        'addon-for-ultimate-410',
+        'gonekit-for-ultimate-410',
         plugins_url('assets/js/admin.js', __FILE__),
         ['jquery'],
-        ADDON_FOR_ULTIMATE_410_VERSION,
+        GONEKIT_FOR_ULTIMATE_410_VERSION,
         true
     );
-    wp_localize_script('addon-for-ultimate-410', 'addonForUltimate410', [
+    wp_localize_script('gonekit-for-ultimate-410', 'gonekitForUltimate410', [
         'ajaxUrl' => admin_url('admin-ajax.php'),
-        'action' => 'addon_for_ultimate_410_add_tags',
-        'nonce' => wp_create_nonce('addon_for_ultimate_410_add_tags'),
+        'action' => 'gonekit_for_ultimate_410_add_tags',
+        'nonce' => wp_create_nonce('gonekit_for_ultimate_410_add_tags'),
         'i18n' => [
-            'selectUrl' => __('Please select at least one URL', 'addon-for-ultimate-410'),
-            'processing' => __('Processing...', 'addon-for-ultimate-410'),
-            'error' => __('Error occurred', 'addon-for-ultimate-410'),
+            'selectUrl' => __('Please select at least one URL', 'gonekit-for-ultimate-410'),
+            'processing' => __('Processing...', 'gonekit-for-ultimate-410'),
+            'error' => __('Error occurred', 'gonekit-for-ultimate-410'),
         ],
     ]);
 }
@@ -135,7 +135,7 @@ function addon_for_ultimate_410_enqueue_assets()
  * Tell the administrator on the Ultimate 410 settings page that the table
  * could not be extended, for example after an Ultimate 410 update.
  */
-function addon_for_ultimate_410_integration_notice()
+function gonekit_for_ultimate_410_integration_notice()
 {
     $screen = get_current_screen();
     if (!$screen || $screen->base !== 'settings_page_' . \TinyWeb\Ultimate410\OptionsPage::SLUG
@@ -144,19 +144,19 @@ function addon_for_ultimate_410_integration_notice()
     }
 
     echo '<div class="notice notice-warning is-dismissible"><p>';
-    esc_html_e('Addon for Ultimate 410 could not extend the URL table. This version of Ultimate 410 may not be supported; the table below is the original one.', 'addon-for-ultimate-410');
+    esc_html_e('GoneKit could not extend the URL table. This version of Ultimate 410 may not be supported; the table below is the original one.', 'gonekit-for-ultimate-410');
     echo '</p></div>';
 }
 
 /**
  * AJAX handler: add tags to the posts of the selected URLs.
  */
-function addon_for_ultimate_410_ajax_add_tags()
+function gonekit_for_ultimate_410_ajax_add_tags()
 {
-    check_ajax_referer('addon_for_ultimate_410_add_tags', 'nonce');
+    check_ajax_referer('gonekit_for_ultimate_410_add_tags', 'nonce');
 
     if (!current_user_can('manage_options')) {
-        wp_send_json_error(['message' => __('Permission denied', 'addon-for-ultimate-410')], 403);
+        wp_send_json_error(['message' => __('Permission denied', 'gonekit-for-ultimate-410')], 403);
     }
 
     // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each ID is validated as a positive integer below.
@@ -164,15 +164,15 @@ function addon_for_ultimate_410_ajax_add_tags()
     $tag_name = isset($_POST['tag_name']) && is_string($_POST['tag_name'])
         ? sanitize_text_field(wp_unslash($_POST['tag_name'])) : '';
 
-    if (!is_array($ids) || !$ids || count($ids) > ADDON_FOR_ULTIMATE_410_PAGE_SIZE || trim($tag_name, " ,") === '') {
-        wp_send_json_error(['message' => __('Invalid data', 'addon-for-ultimate-410')], 400);
+    if (!is_array($ids) || !$ids || count($ids) > GONEKIT_FOR_ULTIMATE_410_PAGE_SIZE || trim($tag_name, " ,") === '') {
+        wp_send_json_error(['message' => __('Invalid data', 'gonekit-for-ultimate-410')], 400);
     }
 
     $rule_ids = [];
     foreach ($ids as $value) {
         $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if ($id === false) {
-            wp_send_json_error(['message' => __('Invalid rule ID.', 'addon-for-ultimate-410')], 400);
+            wp_send_json_error(['message' => __('Invalid rule ID.', 'gonekit-for-ultimate-410')], 400);
         }
         $rule_ids[$id] = $id;
     }
@@ -193,7 +193,7 @@ function addon_for_ultimate_410_ajax_add_tags()
     $tagged = 0;
     $denied = 0;
     foreach ($rules as $rule) {
-        $post_id = addon_for_ultimate_410_get_post_id($rule->request);
+        $post_id = gonekit_for_ultimate_410_get_post_id($rule->request);
         if (!$post_id || !is_object_in_taxonomy(get_post_type($post_id), 'post_tag')) {
             continue;
         }
@@ -209,12 +209,12 @@ function addon_for_ultimate_410_ajax_add_tags()
     }
 
     if (!$tagged && $denied) {
-        wp_send_json_error(['message' => __('Permission denied', 'addon-for-ultimate-410')], 403);
+        wp_send_json_error(['message' => __('Permission denied', 'gonekit-for-ultimate-410')], 403);
     }
 
     $message = sprintf(
         /* translators: %d: Number of posts tagged. */
-        __('%d post(s) tagged successfully.', 'addon-for-ultimate-410'),
+        __('%d post(s) tagged successfully.', 'gonekit-for-ultimate-410'),
         $tagged
     );
 
@@ -222,7 +222,7 @@ function addon_for_ultimate_410_ajax_add_tags()
     if ($skipped) {
         $message .= ' ' . sprintf(
             /* translators: %d: Number of selected rules that could not be tagged. */
-            __('%d URL(s) could not be tagged.', 'addon-for-ultimate-410'),
+            __('%d URL(s) could not be tagged.', 'gonekit-for-ultimate-410'),
             $skipped
         );
     }
